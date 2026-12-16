@@ -1,27 +1,30 @@
 # Escapa
 
-Minijuego para el taller de Godot de Los Últimos Jinetes: un muñequito
-encerrado en un cuadrado, vista cenital. Coge manzanas; cada manzana suma un
-punto y aparece un enemigo que patrulla en horizontal o en vertical. Si te
-toca, mueres.
+A mini-game for the Los Últimos Jinetes Godot workshop: a little character
+trapped in a square, seen from above. Pick up apples; each apple scores a
+point and spawns an enemy that patrols horizontally or vertically. If it
+touches you, you die.
 
-- Mover: flechas o WASD (también en diagonal)
-- Reiniciar tras morir: R
+- Move: arrow keys or WASD (diagonals too)
+- Restart after dying: R
 
-Proyecto de Godot 4.x, sin assets externos: polígonos de colores grandes y
-con contorno, y dos soniditos generados (`recoger.wav`, `muerte.wav`).
-Las colisiones son más pequeñas que los dibujos a propósito: rozar un
-enemigo no mata, hay que tocarlo de verdad.
+A Godot 4.x project with no external assets: big outlined coloured
+polygons, and two generated sound effects (`recoger.wav`, `muerte.wav`).
+The collision shapes are deliberately smaller than the drawings: grazing
+an enemy does not kill you, it has to actually touch you.
 
-¿Sprites propios (p. ej. de un juego rolero que os guste, con permiso o
-dibujados por vosotros)? En `jugador.tscn` y `enemigo.tscn` hay un nodo
-`Sprite` oculto: ponle la textura, hazlo visible, oculta el nodo `Dibujo`
-y escala a gusto. La colisión no hay que tocarla.
-Ábrelo con el editor de Godot y pulsa Play.
+Want your own sprites (say, from a role-playing game you like, with
+permission, or drawn by you)? `player.tscn` and `enemy.tscn` each have a
+hidden `Sprite` node: give it a texture, make it visible, hide the
+`Drawing` node and scale to taste. The collision shape stays untouched.
+Open it with the Godot editor and press Play.
 
-Estructura, pensada para enseñarla en tres sesiones:
+Structure, designed to be taught over three sessions:
 
-- `jugador.gd` — moverse y no salirse del cuadrado (sesión 1)
-- `manzana.gd` — señales y colocarse al azar (sesión 2)
-- `enemigo.gd` — patrullar y rebotar (sesión 2)
-- `main.gd` — puntos, aparición de enemigos, muerte y reinicio (sesiones 2 y 3)
+- `player.gd` — moving and staying inside the square (session 1)
+- `apple.gd` — signals and placing itself at random (session 2)
+- `enemy.gd` — patrolling and bouncing (session 2)
+- `main.gd` — score, enemy spawning, death and restart (sessions 2 and 3)
+
+`code-snippets.md` has the chunks of code worth writing live in class,
+session by session, with what to say about each one.
