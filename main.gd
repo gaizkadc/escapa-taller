@@ -1,76 +1,76 @@
 extends Node2D
-## Escapa: el director de orquesta.
-## Sesión 2: manzana recogida -> punto y un enemigo más.
-## Sesión 3: pantalla de fin, reinicio, sonidos y publicar.
+## Escapa: the conductor.
+## Session 2: apple picked up -> a point and one more enemy.
+## Session 3: game-over screen, restart, sounds and publishing.
 
-const ESCENA_ENEMIGO := preload("res://enemigo.tscn")
+const ENEMY_SCENE := preload("res://enemy.tscn")
 const ARENA := Rect2(40, 40, 720, 520)
 
-var puntos := 0
-var terminado := false
+var score := 0
+var game_over := false
 
-@onready var jugador: Area2D = $Jugador
-@onready var manzana: Area2D = $Manzana
-@onready var etiqueta_puntos: Label = $Puntos
-@onready var etiqueta_mensaje: Label = $Mensaje
-@onready var sonido_recoger: AudioStreamPlayer = $SonidoRecoger
-@onready var sonido_muerte: AudioStreamPlayer = $SonidoMuerte
+@onready var player: Area2D = $Player
+@onready var apple: Area2D = $Apple
+@onready var score_label: Label = $Score
+@onready var message_label: Label = $Message
+@onready var pickup_sound: AudioStreamPlayer = $PickupSound
+@onready var death_sound: AudioStreamPlayer = $DeathSound
 
 
 func _ready() -> void:
-	manzana.recogida.connect(_al_recoger_manzana)
-	manzana.colocar_al_azar(jugador.position)
-	_actualizar_puntos()
+	apple.picked_up.connect(_on_apple_picked_up)
+	apple.place_randomly(player.position)
+	_update_score()
 
 
-func _al_recoger_manzana() -> void:
-	if terminado:
+func _on_apple_picked_up() -> void:
+	if game_over:
 		return
-	puntos += 1
-	_actualizar_puntos()
-	_aparecer_enemigo()
-	manzana.colocar_al_azar(jugador.position)
-	sonido_recoger.play()  # sesión 3: blip generado, sin assets externos
+	score += 1
+	_update_score()
+	_spawn_enemy()
+	apple.place_randomly(player.position)
+	pickup_sound.play()  # session 3: generated blip, no external assets
 
 
-func _aparecer_enemigo() -> void:
-	var enemigo: Area2D = ESCENA_ENEMIGO.instantiate()
-	# Nace en un borde del cuadrado, lejos del jugador: que la muerte
-	# sea culpa tuya, no de un spawn injusto.
-	for intento in 20:
-		var borde := randi() % 4
-		match borde:
-			0: enemigo.position = Vector2(randf_range(ARENA.position.x, ARENA.end.x), ARENA.position.y + 20)
-			1: enemigo.position = Vector2(randf_range(ARENA.position.x, ARENA.end.x), ARENA.end.y - 20)
-			2: enemigo.position = Vector2(ARENA.position.x + 20, randf_range(ARENA.position.y, ARENA.end.y))
-			3: enemigo.position = Vector2(ARENA.end.x - 20, randf_range(ARENA.position.y, ARENA.end.y))
-		if enemigo.position.distance_to(jugador.position) > 220.0:
+func _spawn_enemy() -> void:
+	var enemy: Area2D = ENEMY_SCENE.instantiate()
+	# It spawns on an edge of the square, far from the player: dying
+	# should be your fault, not an unfair spawn.
+	for attempt in 20:
+		var edge := randi() % 4
+		match edge:
+			0: enemy.position = Vector2(randf_range(ARENA.position.x, ARENA.end.x), ARENA.position.y + 20)
+			1: enemy.position = Vector2(randf_range(ARENA.position.x, ARENA.end.x), ARENA.end.y - 20)
+			2: enemy.position = Vector2(ARENA.position.x + 20, randf_range(ARENA.position.y, ARENA.end.y))
+			3: enemy.position = Vector2(ARENA.end.x - 20, randf_range(ARENA.position.y, ARENA.end.y))
+		if enemy.position.distance_to(player.position) > 220.0:
 			break
-	# Patrulla en horizontal o en vertical, al azar, y cada vez
-	# un pelín más rápido según suben los puntos.
+	# It patrols horizontally or vertically, at random, and gets
+	# a tiny bit faster as the score climbs.
 	if randf() < 0.5:
-		enemigo.direccion = Vector2.RIGHT if randf() < 0.5 else Vector2.LEFT
+		enemy.direction = Vector2.RIGHT if randf() < 0.5 else Vector2.LEFT
 	else:
-		enemigo.direccion = Vector2.DOWN if randf() < 0.5 else Vector2.UP
-	enemigo.velocidad = randf_range(120.0, 190.0) + puntos * 4.0
-	enemigo.area_entered.connect(_al_tocar_enemigo)
-	add_child(enemigo)
+		enemy.direction = Vector2.DOWN if randf() < 0.5 else Vector2.UP
+	enemy.speed = randf_range(120.0, 190.0) + score * 4.0
+	enemy.area_entered.connect(_on_enemy_touched)
+	add_child(enemy)
 
 
-func _al_tocar_enemigo(area: Area2D) -> void:
-	if terminado or not area.is_in_group("jugador"):
+func _on_enemy_touched(area: Area2D) -> void:
+	if game_over or not area.is_in_group("player"):
 		return
-	terminado = true
-	jugador.vivo = false
-	etiqueta_mensaje.text = "Te han pillado.\nPuntos: %d\n\nPulsa R para otra" % puntos
-	etiqueta_mensaje.visible = true
-	sonido_muerte.play()  # sesión 3: caída de tono, también generada
+	game_over = true
+	player.alive = false
+	message_label.text = "Got you.\nScore: %d\n\nPress R to play again" % score
+	message_label.visible = true
+	death_sound.play()  # session 3: falling pitch, also generated
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if terminado and event.is_action_pressed("reiniciar"):
+	if game_over and event.is_action_pressed("restart"):
 		get_tree().reload_current_scene()
 
 
-func _actualizar_puntos() -> void:
-	etiqueta_puntos.text = "Puntos: %d" % puntos
+func _update_score() -> void:
+	score_label.text = "Score: %d" % score
